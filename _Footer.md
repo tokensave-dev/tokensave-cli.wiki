@@ -1,1 +1,1 @@
-This wiki is generated from [`docs/guide`](https://github.com/aovestdipaperino/tokensave/tree/master/docs/guide). Edit the files there in a pull request; direct wiki edits are overwritten.
+This wiki is generated from [`docs/guide`](https://github.com/aovestdipaperino/tokensave/tree/master/docs/guide) at commit [`e99cfe9a5faf`](https://github.com/aovestdipaperino/tokensave/commit/e99cfe9a5faf4befd3cb0db88d4c3a476dac8ef7). Edit the files there in a pull request; direct wiki edits are overwritten.

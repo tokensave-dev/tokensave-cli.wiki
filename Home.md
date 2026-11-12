@@ -18,6 +18,7 @@ the details.
 - [Multi-Branch Indexing](Multi-Branch-Indexing): per-branch graphs, automatic tracking, branch quality regressions
 - [Token Tracking and Cost](Token-Tracking-and-Cost): per-call metrics, savings ledger, cost, monitor, memory diagnostics
 - [CLI Reference](CLI-Reference): every command at a glance
+- [Open Knowledge Format](Open-Knowledge-Format-OKF): validate, export and import OKF bundles; search imported knowledge
 - [Supported Languages](Supported-Languages): languages and feature tiers
 - [Network Calls and Privacy](Network-Calls-and-Privacy): what leaves your machine and how to opt out
 - [Troubleshooting](Troubleshooting): `tokensave doctor` and common problems

@@ -7,6 +7,7 @@
 - [Multi-Branch Indexing](Multi-Branch-Indexing)
 - [Token Tracking and Cost](Token-Tracking-and-Cost)
 - [CLI Reference](CLI-Reference)
+- [Open Knowledge Format (OKF)](Open-Knowledge-Format-OKF)
 - [Supported Languages](Supported-Languages)
 - [Network Calls and Privacy](Network-Calls-and-Privacy)
 - [Troubleshooting](Troubleshooting)

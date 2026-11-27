@@ -32,8 +32,9 @@ These documents stay in the repository and are linked from the wiki:
 
 - [User Guide](https://github.com/aovestdipaperino/tokensave/blob/master/docs/USER-GUIDE.md): a long-form walkthrough of everyday use
 - [Multi-Branch Indexing Guide](https://github.com/aovestdipaperino/tokensave/blob/master/docs/BRANCHING-USER-GUIDE.md)
-- [Database compatibility](https://github.com/aovestdipaperino/tokensave/blob/master/docs/DATABASE-COMPATIBILITY.md) and
-  [database recovery](https://github.com/aovestdipaperino/tokensave/blob/master/docs/DATABASE-RECOVERY.md)
+- [Database compatibility](https://github.com/aovestdipaperino/tokensave/blob/master/docs/DATABASE-COMPATIBILITY.md),
+  [database recovery](https://github.com/aovestdipaperino/tokensave/blob/master/docs/DATABASE-RECOVERY.md) and
+  [periodic integrity checks](https://github.com/aovestdipaperino/tokensave/blob/master/docs/DATABASE-INTEGRITY.md)
 - [Versioning policy](https://github.com/aovestdipaperino/tokensave/blob/master/TOKENSAVE-VERSIONING.md)
 - [Changelog](https://github.com/aovestdipaperino/tokensave/blob/master/CHANGELOG.md)
 

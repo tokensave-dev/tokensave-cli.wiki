@@ -194,7 +194,7 @@ tokensave found a `-wal` file beside the database whose page size differs from t
 - If you don't trust where the `.tokensave/` directory came from, delete it and run `tokensave init`
 - Otherwise delete the `-wal` and `-shm` files named in the message and run `tokensave sync --force`
 
-See [Database channel compatibility](https://github.com/aovestdipaperino/tokensave/blob/master/docs/DATABASE-COMPATIBILITY.md#wal-sidecar-page-size-check) for details.
+See [Database channel compatibility](https://github.com/tokensave-dev/tokensave/blob/master/docs/DATABASE-COMPATIBILITY.md#wal-sidecar-page-size-check) for details.
 
 ## "Access denied (os error 5)" on Windows
 

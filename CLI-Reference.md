@@ -248,5 +248,5 @@ See [Opt-in filesystem watcher](Indexing-and-Freshness#opt-in-filesystem-watcher
 | `integrity_interval_secs` | `.tokensave/config.json` | Seconds between read-only database checks run by an idle MCP server. Default `0` (off; checks are opt-in). `86400` checks daily. Restart the server after changing it. |
 
 `tokensave doctor` shows the effective interval and the last result. See
-[periodic database integrity checks](https://github.com/aovestdipaperino/tokensave/blob/master/docs/DATABASE-INTEGRITY.md) for scheduling,
+[periodic database integrity checks](https://github.com/tokensave-dev/tokensave/blob/master/docs/DATABASE-INTEGRITY.md) for scheduling,
 outcomes and resource limits.

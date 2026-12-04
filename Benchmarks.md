@@ -15,7 +15,7 @@ tokensave bench --max-nodes 5
 ```
 
 <p align="center">
-  <img src="https://raw.githubusercontent.com/aovestdipaperino/tokensave/master/src/resources/bench-screenshot.png" alt="tokensave bench output" width="800">
+  <img src="https://raw.githubusercontent.com/tokensave-dev/tokensave/master/src/resources/bench-screenshot.png" alt="tokensave bench output" width="800">
 </p>
 
 **Measured against this repo (`tokensave` itself) using the shipped generic query set:**
@@ -115,7 +115,7 @@ Different from the criterion bench above: criterion measures per-iteration laten
 
 `tokensave bench`, the criterion bench and `mcp_probe` measure TokenSave on its own. `scripts/agent-bench/` measures what TokenSave changes in a real agent task (#948): the same Claude Code agent and model run a fixed task suite with no TokenSave, with the TokenSave MCP server, and with the server plus the rules `tokensave install` writes. Each answer is checked independently (expected identifiers, a test command, unchanged files), so a faster run that gets the answer wrong does not count as a win.
 
-Per trial it records correctness, wall time split into model wait and tool wait, model calls, tool calls, tokens and the agent's cost estimate, repeated retrieval calls, and TokenSave response size. TokenSave-internal MCP and database time comes from the [opt-in profiler](https://github.com/aovestdipaperino/tokensave/blob/master/docs/PROFILING.md). By default the results hold metrics only: no prompts, answers, arguments, paths or source.
+Per trial it records correctness, wall time split into model wait and tool wait, model calls, tool calls, tokens and the agent's cost estimate, repeated retrieval calls, and TokenSave response size. TokenSave-internal MCP and database time comes from the [opt-in profiler](https://github.com/tokensave-dev/tokensave/blob/master/docs/PROFILING.md). By default the results hold metrics only: no prompts, answers, arguments, paths or source.
 
 ```bash
 cargo build --release --bin tokensave
@@ -124,4 +124,4 @@ python3 scripts/agent-bench/agent_bench.py run --work /private/bench --tokensave
 python3 scripts/agent-bench/agent_bench.py report --work /private/bench --out report.md
 ```
 
-`run` makes paid model calls; `--budget` caps each trial. See [`scripts/agent-bench/README.md`](../../scripts/agent-bench/README.md) for the arms, tasks, metrics and limitations, and [the agent workflow benchmark report](https://github.com/aovestdipaperino/tokensave/blob/master/docs/AGENT-WORKFLOW-BENCHMARK.md) for results.
+`run` makes paid model calls; `--budget` caps each trial. See [`scripts/agent-bench/README.md`](../../scripts/agent-bench/README.md) for the arms, tasks, metrics and limitations, and [the agent workflow benchmark report](https://github.com/tokensave-dev/tokensave/blob/master/docs/AGENT-WORKFLOW-BENCHMARK.md) for results.

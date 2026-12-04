@@ -106,7 +106,7 @@ This writes project-scoped config you can commit and share with your team. For C
 
 Global Antigravity installs write `~/.gemini/config/mcp_config.json`, managed `always_on` steering rules at `~/.gemini/config/rules/tokensave.md`, and a `PreToolUse` `run_command` hook in `~/.gemini/config/hooks.json` (shared by the Antigravity CLI (`agy`), Antigravity App, and Antigravity IDE), and clean up obsolete TokenSave-owned entries from `~/.gemini/antigravity/mcp_config.json` and `~/.gemini/antigravity-cli/plugins/tokensave.json`. Project-local Antigravity installs write `.agents/mcp_config.json`, `.agents/rules/tokensave.md`, and `.agents/hooks.json`. Reinstall and uninstall preserve other hook handlers, including handlers in the `tokensave` hook group.
 
-`tokensave doctor --agent antigravity` checks the MCP registration, rules, and hooks on disk. To verify live discovery and invocation, inspect `/mcp` in the CLI or **Manage MCP Servers** in the IDE, then observe a tool call in the session. Follow the [Antigravity MCP validation procedure](https://github.com/aovestdipaperino/tokensave/blob/master/docs/ANTIGRAVITY-MCP-VALIDATION.md) for a reproducible fixture and a direct stdio check.
+`tokensave doctor --agent antigravity` checks the MCP registration, rules, and hooks on disk. To verify live discovery and invocation, inspect `/mcp` in the CLI or **Manage MCP Servers** in the IDE, then observe a tool call in the session. Follow the [Antigravity MCP validation procedure](https://github.com/tokensave-dev/tokensave/blob/master/docs/ANTIGRAVITY-MCP-VALIDATION.md) for a reproducible fixture and a direct stdio check.
 
 Run the Codex local install from the repository root to register MCP in `.codex/config.toml`. Check the configured executable path before sharing the file with teammates. Open a new Codex session in a trusted project to load it. The user-level command installs the shell hook and global prompt rules. Doctor reports project MCP registration separately from user-level diagnostics.
 
@@ -118,7 +118,7 @@ Preview a project-local uninstall with `tokensave uninstall --local --dry-run`. 
 
 To accept or skip the Git hooks without a prompt, add `--git-hook yes` or `--git-hook no`. Use `tokensave githooks` to inspect them, or `tokensave githooks off` to remove them.
 
-For agent-specific instructions, see [Connecting to Your Agent](https://github.com/aovestdipaperino/tokensave/blob/master/docs/USER-GUIDE.md#connecting-to-your-agent).
+For agent-specific instructions, see [Connecting to Your Agent](https://github.com/tokensave-dev/tokensave/blob/master/docs/USER-GUIDE.md#connecting-to-your-agent).
 
 
 ## Herdr workspaces
@@ -274,7 +274,7 @@ tokensave doctor --caveman --agent claude --session-id <claude-session-id>
 
 This runs the normal `doctor` checks and adds a **Caveman compatibility** section. It also prints a JSON report per agent on stdout, so `tokensave doctor --caveman 2>/dev/null` gives only the JSON. The Caveman check reads files and changes nothing. A report separates installation (`absent`, `installed`, `partial` or `unsupported`) from activation in a session (`active`, `inactive` or `unknown`). A skill on disk only means that Caveman is available. Activation is reported only for a Claude Code session named with `--session-id`, and only when the plugin manifest names a Caveman release tokensave was checked against (4.0.1 and 4.1.0). tokensave then reads that session's `.caveman-sessions/<id>.mode` file. Caveman's machine-wide `.caveman-active` flag and its `defaultMode` setting never count as activation.
 
-Caveman's optional proxy or input compression can rewrite tool results after tokensave has returned them, and tokensave cannot prevent that. If you need exact results in a run, turn off lossy input compression with Caveman's own controls. `doctor --caveman` says so whenever a Caveman skill is found. The design notes and findings are in [Caveman compatibility](https://github.com/aovestdipaperino/tokensave/blob/master/docs/CAVEMAN-COMPATIBILITY.md).
+Caveman's optional proxy or input compression can rewrite tool results after tokensave has returned them, and tokensave cannot prevent that. If you need exact results in a run, turn off lossy input compression with Caveman's own controls. `doctor --caveman` says so whenever a Caveman skill is found. The design notes and findings are in [Caveman compatibility](https://github.com/tokensave-dev/tokensave/blob/master/docs/CAVEMAN-COMPATIBILITY.md).
 
 ## Using Auto Ontology with an agent
 
@@ -308,5 +308,5 @@ organization-managed settings still apply.
 
 The launcher's MCP settings apply to this session. It invokes TokenSave in the
 project you started from and passes the two server definitions directly to the
-client. See the [interoperability evaluation](https://github.com/aovestdipaperino/tokensave/blob/master/docs/AUTO-ONTOLOGY-EVALUATION.md)
+client. See the [interoperability evaluation](https://github.com/tokensave-dev/tokensave/blob/master/docs/AUTO-ONTOLOGY-EVALUATION.md)
 for deployment requirements and the offline OKF workflow.

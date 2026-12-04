@@ -4,7 +4,7 @@
 
 tokensave gives AI coding agents a pre-indexed semantic code graph through an
 MCP server, so they spend fewer tokens and tool calls exploring a codebase.
-The [project README](https://github.com/aovestdipaperino/tokensave/blob/master/README.md) is the short introduction; these pages hold
+The [project README](https://github.com/tokensave-dev/tokensave/blob/master/README.md) is the short introduction; these pages hold
 the details.
 
 
@@ -30,17 +30,17 @@ the details.
 
 These documents stay in the repository and are linked from the wiki:
 
-- [User Guide](https://github.com/aovestdipaperino/tokensave/blob/master/docs/USER-GUIDE.md): a long-form walkthrough of everyday use
-- [Multi-Branch Indexing Guide](https://github.com/aovestdipaperino/tokensave/blob/master/docs/BRANCHING-USER-GUIDE.md)
-- [Database compatibility](https://github.com/aovestdipaperino/tokensave/blob/master/docs/DATABASE-COMPATIBILITY.md),
-  [database recovery](https://github.com/aovestdipaperino/tokensave/blob/master/docs/DATABASE-RECOVERY.md) and
-  [periodic integrity checks](https://github.com/aovestdipaperino/tokensave/blob/master/docs/DATABASE-INTEGRITY.md)
-- [Versioning policy](https://github.com/aovestdipaperino/tokensave/blob/master/TOKENSAVE-VERSIONING.md)
-- [Changelog](https://github.com/aovestdipaperino/tokensave/blob/master/CHANGELOG.md)
+- [User Guide](https://github.com/tokensave-dev/tokensave/blob/master/docs/USER-GUIDE.md): a long-form walkthrough of everyday use
+- [Multi-Branch Indexing Guide](https://github.com/tokensave-dev/tokensave/blob/master/docs/BRANCHING-USER-GUIDE.md)
+- [Database compatibility](https://github.com/tokensave-dev/tokensave/blob/master/docs/DATABASE-COMPATIBILITY.md),
+  [database recovery](https://github.com/tokensave-dev/tokensave/blob/master/docs/DATABASE-RECOVERY.md) and
+  [periodic integrity checks](https://github.com/tokensave-dev/tokensave/blob/master/docs/DATABASE-INTEGRITY.md)
+- [Versioning policy](https://github.com/tokensave-dev/tokensave/blob/master/TOKENSAVE-VERSIONING.md)
+- [Changelog](https://github.com/tokensave-dev/tokensave/blob/master/CHANGELOG.md)
 
 ## Contributing
 
-See [CONTRIBUTING.md](https://github.com/aovestdipaperino/tokensave/blob/master/CONTRIBUTING.md) for how to build, test, and send
+See [CONTRIBUTING.md](https://github.com/tokensave-dev/tokensave/blob/master/CONTRIBUTING.md) for how to build, test, and send
 changes. Documentation changes follow the
-[documentation rules](https://github.com/aovestdipaperino/tokensave/blob/master/CONTRIBUTING.md#documentation): update these pages in
+[documentation rules](https://github.com/tokensave-dev/tokensave/blob/master/CONTRIBUTING.md#documentation): update these pages in
 the same change as the behavior they describe.

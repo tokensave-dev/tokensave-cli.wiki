@@ -41,7 +41,7 @@ tokensave is a ground-up Rust rewrite of [CodeGraph](https://www.npmjs.com/packa
 
 CodeGraph pioneered the approach and remains a solid choice if you prefer npm tooling and only need Claude Code integration. tokensave extends the concept with deeper analysis, more agents, multi-branch support, and a native binary with no runtime dependencies.
 
-For detailed comparisons against CodeGraph, Dual-Graph (GrapeRoot), code-review-graph, and OpenWolf, see [docs/COMPARABLE-TOOLS.md](https://github.com/aovestdipaperino/tokensave/blob/master/docs/COMPARABLE-TOOLS.md).
+For detailed comparisons against CodeGraph, Dual-Graph (GrapeRoot), code-review-graph, and OpenWolf, see [docs/COMPARABLE-TOOLS.md](https://github.com/tokensave-dev/tokensave/blob/master/docs/COMPARABLE-TOOLS.md).
 
 **Side-by-side comparison pages** (each one states where the other tool is better):
 [Serena](https://tokensave.dev/vs-serena) ·

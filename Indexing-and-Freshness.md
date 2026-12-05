@@ -16,7 +16,7 @@ This creates a `.tokensave/` directory with the knowledge graph database. After 
 When `init` opens the shared project registry, its SQLite connections can wait
 up to five seconds on a busy database lock, including during compatibility checks.
 
-The [user guide](https://github.com/tokensave-dev/tokensave/blob/master/docs/USER-GUIDE.md#your-first-index) covers skipped folders,
+The [user guide](https://github.com/tokensave-dev/tokensave-cli/blob/master/docs/USER-GUIDE.md#your-first-index) covers skipped folders,
 `.gitignore` handling, forced re-indexing, and diagnosing slow syncs.
 
 ## Keeping state outside the repository
@@ -95,11 +95,13 @@ By default, tokensave keeps the graph up to date without a background daemon or 
 
 Automatic checks compare each file’s modification time and size on disk with the indexed metadata. An older timestamp (for example after restoring a backup) or a different size schedules a sync. Sync then compares the decoded content hash before reindexing. Files whose timestamp and size both remain unchanged are not detected by this metadata check. BOM-encoded files use their disk size, so decoding does not make an unchanged file appear stale.
 
+**Automatic-sync limit and incomplete indexes.** The on-demand check and the catch-up sync take on at most `max_auto_sync_files` changed files (2,000 by default, `0` disables the limit) so that a background task never turns into a full reindex nobody asked for. A larger change, such as a branch switch that touches thousands of files, is left to an explicit sync. The `post-checkout` hook starts one after every branch checkout, and `post-commit` after every commit, so with the hooks installed the index catches up in the background. Until it has, the server does not present the partial graph as complete: `tokensave_status` reports `index_complete: false`, the number of `unindexed_changes` and an `index_warning` naming `tokensave sync`, and every tool response starts with the same warning and carries `_meta.completeness`. The warning clears at the next automatic check that finds the remaining changes within the limit. Hook syncs run one at a time per project; one that starts while another runs leaves a request, and the running sync makes one more pass when it finishes, so a quick succession of checkouts or commits is not lost.
+
 **Staleness fields in `tokensave_status`.** `stale_files` counts sampled indexed files whose contents changed since they were indexed; it is the signal that the index content needs a sync. `stale_commits` (with `stale_warning`) counts Git commits reachable from `HEAD` whose committer time is strictly later than the last successful sync. Every successful sync resets it, including one that finds nothing to reindex, so a commit that touches no indexed file is counted only until the next sync. Committer times record when a commit was created, not when it reached the checkout: a commit created before the last sync and pulled afterwards is not counted.
 
 **Multi-agent work and git worktrees.** When multiple agents work on the same project concurrently, the strong assumption is that each agent operates in its own git worktree. Worktrees are independent filesystem checkouts of the same repository: agent A and agent B each have their own copy of every file, so they never overwrite each other's in-flight edits. tokensave automatically detects when a query comes from a worktree nested inside the main checkout and serves results from the correct branch graph. Changes accumulate independently and are eventually reconciled via git merge or rebase — the same process used for any other parallel development. This design avoids the complexity and failure modes of cross-agent locking over a shared mutable directory.
 
-**CLI-only workflows.** If you run `tokensave` commands without an attached agent (no MCP server), the staleness check is not running between commands. Install git hooks to keep the index fresh automatically after every commit or clone:
+**CLI-only workflows.** If you run `tokensave` commands without an attached agent (no MCP server), the staleness check is not running between commands. Install git hooks to keep the index fresh automatically after every commit, clone or branch checkout:
 
 ```bash
 cp scripts/post-commit scripts/post-checkout .git/hooks/
@@ -107,7 +109,7 @@ chmod +x .git/hooks/post-commit .git/hooks/post-checkout
 ```
 
 `tokensave install` can also set up global hooks; see
-[Keeping the Index Fresh](https://github.com/tokensave-dev/tokensave/blob/master/docs/USER-GUIDE.md#keeping-the-index-fresh) in the user guide.
+[Keeping the Index Fresh](https://github.com/tokensave-dev/tokensave-cli/blob/master/docs/USER-GUIDE.md#keeping-the-index-fresh) in the user guide.
 
 ### Opt-in filesystem watcher
 
@@ -153,7 +155,7 @@ Platform notes and limits:
 
 Tree-sitter grammars are compiled C/C++ code. They occasionally hit an internal assertion or otherwise terminate the process by paths that Rust panic handling cannot intercept. As of v4.3.0, every file is parsed inside a short-lived worker subprocess: if a grammar segfaults, calls `abort()`, or hits a stack overflow, only the worker dies. The pool respawns it, the offending file is logged and skipped, and `sync` keeps going.
 
-The worker is a hidden `extract-worker` subcommand authenticated against the parent via a 256-bit per-spawn token, required as both a `TOKENSAVE_WORKER_TOKEN` env var and as the first 32 bytes received on stdin. Direct invocation by users fails. Worker concurrency follows `cpu_usage` in `.tokensave/config.json`: `low` uses one worker, `balanced` (default) uses half the available CPUs rounded up, and `performance` uses all available CPUs. The first `tokensave init` on a machine benchmarks it once and saves the recommended profile in `~/.tokensave/benchmark.toml`, which every project without its own `cpu_usage` reuses; `tokensave config benchmark [--force|--show|--reset]` manages that result, and `TOKENSAVE_CPU_USAGE` or a global `cpu_usage` in `~/.tokensave/config.toml` override it (see the [user guide](https://github.com/tokensave-dev/tokensave/blob/master/docs/USER-GUIDE.md#cpu-usage-profiles)). `memory_usage` independently limits simultaneous extraction parsers: `low` uses one, `balanced` (default) at most two, and `performance` retains the CPU ceiling. An automatic preflight check can further lower parser concurrency when physical RAM headroom is limited, including in `performance` mode. This reduces parser memory at a possible throughput cost; total graph memory remains proportional to the project, so it is not a hard RAM cap. `TOKENSAVE_WORKERS` can lower the subprocess limit further. These limits are not CPU-percentage caps. Restart the MCP server after changing the profile; opt out of subprocess isolation with `TOKENSAVE_DISABLE_SUBPROCESS=1`.
+The worker is a hidden `extract-worker` subcommand authenticated against the parent via a 256-bit per-spawn token, required as both a `TOKENSAVE_WORKER_TOKEN` env var and as the first 32 bytes received on stdin. Direct invocation by users fails. Worker concurrency follows `cpu_usage` in `.tokensave/config.json`: `low` uses one worker, `balanced` (default) uses half the available CPUs rounded up, and `performance` uses all available CPUs. The first `tokensave init` on a machine benchmarks it once and saves the recommended profile in `~/.tokensave/benchmark.toml`, which every project without its own `cpu_usage` reuses; `tokensave config benchmark [--force|--show|--reset]` manages that result, and `TOKENSAVE_CPU_USAGE` or a global `cpu_usage` in `~/.tokensave/config.toml` override it (see the [user guide](https://github.com/tokensave-dev/tokensave-cli/blob/master/docs/USER-GUIDE.md#cpu-usage-profiles)). `memory_usage` independently limits simultaneous extraction parsers: `low` uses one, `balanced` (default) at most two, and `performance` retains the CPU ceiling. An automatic preflight check can further lower parser concurrency when physical RAM headroom is limited, including in `performance` mode. This reduces parser memory at a possible throughput cost; total graph memory remains proportional to the project, so it is not a hard RAM cap. `TOKENSAVE_WORKERS` can lower the subprocess limit further. These limits are not CPU-percentage caps. Restart the MCP server after changing the profile; opt out of subprocess isolation with `TOKENSAVE_DISABLE_SUBPROCESS=1`.
 
 Edit primitives (`tokensave_str_replace`, `tokensave_insert_at`, etc.) still run in-process: they target one file at a time where subprocess overhead would dominate, and an extractor crash there is immediately visible to the agent.
 
@@ -171,7 +173,7 @@ disabled mappings fail sync with a configuration error. Aliases override built-i
 extension associations and artifact tracking. Use existing `project.json`
 `entries` with `language` for file/glob overrides, which take priority over
 aliases. Run `tokensave sync` after editing mappings (`sync -f` also works).
-See the [configuration guide](https://github.com/tokensave-dev/tokensave/blob/master/docs/USER-GUIDE.md#custom-language-extensions).
+See the [configuration guide](https://github.com/tokensave-dev/tokensave-cli/blob/master/docs/USER-GUIDE.md#custom-language-extensions).
 
 ## Default excludes
 
@@ -377,3 +379,27 @@ Use `--source <path>` with a project-relative path to report whether one
 source file is `active`, `inactive`, or `unknown` in the selected
 configuration. This checks metadata only and does not initialize or index
 the project.
+
+### C# extraction, file-based apps, and metrics
+
+The C# indexer stores `record struct` declarations as `struct` nodes and
+extracts `record` base lists (`implements`/`extends`), including a base record
+called with constructor arguments (`record Order(int Id) : BaseOrder(Id)`),
+positional `record` parameters as public `csharp_property` nodes, declaration
+and parameter attributes (`[Required]`, `[Range]`, `[Fact]`, etc.) across
+types and members, and defaults unannotated interface members to `public`
+visibility. `new T(...)` constructor invocations resolve to matching classes,
+records, and structs; C# `using` directives resolve only to namespace targets
+and skip common BCL/framework namespace prefixes; and receiver fallback avoids
+binding common BCL methods (such as `Add` or `ToString`) to unrelated project
+symbols or flagging `base.Method(...)` as self-recursion.
+
+For `.NET 10` and `.NET 11` file-based apps, `#:property`, `#:package`,
+`#:project`, `#:include`, and `#:sdk` directives are preprocessed without
+shifting line/byte offsets so immediately following `using` statements stay
+intact, top-level statements are grouped under a synthetic `<Program>`
+function node, and top-level `local_function_statement` declarations are
+indexed as functions. Complexity and quality metrics count `foreach` loops,
+`switch` expression arms, `when` clauses, `fixed` statements, Allman-style
+`unsafe` blocks, Halstead operators/operands, and xUnit/NUnit/FluentAssertions
+assertions; C# `override` methods are exempted from `tokensave_dead_code`.

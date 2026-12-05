@@ -106,7 +106,7 @@ This writes project-scoped config you can commit and share with your team. For C
 
 Global Antigravity installs write `~/.gemini/config/mcp_config.json`, managed `always_on` steering rules at `~/.gemini/config/rules/tokensave.md`, and a `PreToolUse` `run_command` hook in `~/.gemini/config/hooks.json` (shared by the Antigravity CLI (`agy`), Antigravity App, and Antigravity IDE), and clean up obsolete TokenSave-owned entries from `~/.gemini/antigravity/mcp_config.json` and `~/.gemini/antigravity-cli/plugins/tokensave.json`. Project-local Antigravity installs write `.agents/mcp_config.json`, `.agents/rules/tokensave.md`, and `.agents/hooks.json`. Reinstall and uninstall preserve other hook handlers, including handlers in the `tokensave` hook group.
 
-`tokensave doctor --agent antigravity` checks the MCP registration, rules, and hooks on disk. To verify live discovery and invocation, inspect `/mcp` in the CLI or **Manage MCP Servers** in the IDE, then observe a tool call in the session. Follow the [Antigravity MCP validation procedure](https://github.com/tokensave-dev/tokensave/blob/master/docs/ANTIGRAVITY-MCP-VALIDATION.md) for a reproducible fixture and a direct stdio check.
+`tokensave doctor --agent antigravity` checks the MCP registration, rules, and hooks on disk. To verify live discovery and invocation, inspect `/mcp` in the CLI or **Manage MCP Servers** in the IDE, then observe a tool call in the session. Follow the [Antigravity MCP validation procedure](https://github.com/tokensave-dev/tokensave-cli/blob/master/docs/ANTIGRAVITY-MCP-VALIDATION.md) for a reproducible fixture and a direct stdio check.
 
 Run the Codex local install from the repository root to register MCP in `.codex/config.toml`. Check the configured executable path before sharing the file with teammates. Open a new Codex session in a trusted project to load it. The user-level command installs the shell hook and global prompt rules. Doctor reports project MCP registration separately from user-level diagnostics.
 
@@ -118,7 +118,7 @@ Preview a project-local uninstall with `tokensave uninstall --local --dry-run`. 
 
 To accept or skip the Git hooks without a prompt, add `--git-hook yes` or `--git-hook no`. Use `tokensave githooks` to inspect them, or `tokensave githooks off` to remove them.
 
-For agent-specific instructions, see [Connecting to Your Agent](https://github.com/tokensave-dev/tokensave/blob/master/docs/USER-GUIDE.md#connecting-to-your-agent).
+For agent-specific instructions, see [Connecting to Your Agent](https://github.com/tokensave-dev/tokensave-cli/blob/master/docs/USER-GUIDE.md#connecting-to-your-agent).
 
 
 ## Herdr workspaces
@@ -172,6 +172,15 @@ trust and enablement state in `/hooks`.
 
 The Codex pre-tool hook parses PowerShell commands in-process when the shell is identified as Windows PowerShell or pwsh. On Windows it also checks shell commands that omit the shell name. A standalone `Select-String` or `sls` that searches for one identifier in existing paths inside the indexed project can get advisory context identifying the search's UTF-8 byte range, including when it is a separate statement in a compound command. The hook binds arguments as PowerShell does: named parameters in any case, unambiguous abbreviations (`-Patt`), aliases (`-LP`, `-PSPath`), the colon form (`-Path:'src'`), and positional `-Pattern` then `-Path`. A quoted comma-separated path list such as `-Path 'src\*.rs', 'src\**\*.rs'` is supported. Each wildcard path is scoped to the directory before its first wildcard, and the scopes become the suggestion's `path_include`. `-CaseSensitive`, `-SimpleMatch`, `-AllMatches`, `-List`, `-Quiet`, `-Raw`, `-NoEmphasis`, `-Context`, `-Encoding` and `-ErrorAction` keep the suggestion. These searches receive no PowerShell advice and run natively: regex patterns such as `'a|b'`, several patterns, `-Include`, `-Exclude`, `-NotMatch`, `-InputObject`, pipelines, conditional chains, nested groups, dynamic arguments, paths that do not exist or lie outside the project, and commands that the bundled PowerShell grammar cannot parse, including unquoted comma-separated paths such as `src\*.rs, src\**\*.rs`. `TOKENSAVE_DISABLE_GREP_HOOK=1` turns the advice off. The hook leaves execution and permissions to the host. To see why a command got no advice, follow [Debug diagnostics](Troubleshooting#debug-diagnostics).
 
+Codex runs every matching hook, so a TokenSave hook registered both in the
+Codex home directory and in a trusted project's `.codex/hooks.json` runs twice
+for one tool call. Only the first run answers; the other returns a neutral
+response, so the advice appears once and a native-search fallback grant is
+not spent twice. The runs recognize each other by the event's `session_id`
+and `tool_use_id` through small marker files in the project state directory
+(`codex-hook-claims/`), which are removed after 10 minutes.
+`tokensave install --agent codex --local` does not write a project hook.
+
 Uninstall removes the TokenSave entry and preserves other hooks.
 
 ## What install writes for Claude Code
@@ -223,7 +232,9 @@ Grep patterns containing a pipe pass through, including extended regex alternati
 
 Filters are read most-specific-first: an explicit `type` is authoritative, then an explicit file glob, then the search path. A documentation search such as `path: "."` with `glob: "**/*.md"` therefore passes through rather than being treated as a code search on the broad path, while a code-only glob (`**/*.rs`) still redirects even under a non-code path. Mixed globs (`**/*.{rs,md}`) pass through, since they can return documentation.
 
-**Headless / subagent dispatch (`claude -p`).** Child processes dispatched by an orchestrating session inherit its `~/.claude/settings.json`, including this hook. To let a child run raw searches, set `TOKENSAVE_DISABLE_GREP_HOOK=1` in the child's environment -- the native binary honors it and passes every path (Grep, Glob, Bash, Agent) through, so there is no need for the blunt `--settings '{"hooks": {}}'` that strips *all* hooks. The guardrail is stateless: it never consults citation history, so it only ever redirects the symbol-shaped searches described above and steers untyped research fan-out; ordinary commands are unaffected whether the session is interactive or headless.
+**Headless / subagent dispatch (`claude -p`).** Child processes dispatched by an orchestrating session inherit its `~/.claude/settings.json`, including this hook. To let a child run raw searches, set `TOKENSAVE_DISABLE_GREP_HOOK=1` in the child's environment -- the native binary honors it and passes every path (Grep, Glob, Bash, Agent) through, so there is no need for the blunt `--settings '{"hooks": {}}'` that strips *all* hooks. The guardrail never consults citation history, so it only ever redirects the symbol-shaped searches described above and steers untyped research fan-out; ordinary commands are unaffected whether the session is interactive or headless.
+
+**Native-search fallback.** The only state the guardrail keeps is the per-project native-search fallback. When `tokensave_search` fails, cannot run a query or finds nothing, its response says so, and the next native search for that same query is allowed once, within two minutes. Later searches go back to tokensave without manual intervention, whether or not the native search worked. When the hook itself cannot query an existing index, it lets the search through instead of denying it. Repeated provider failures start a cooldown, at first 30 seconds and doubling up to 10 minutes, during which native searches are not redirected. Grants never cross projects, and a grant the hook records under a session id is not used by another session. See [Debug diagnostics](Troubleshooting#debug-diagnostics).
 
 ### CLAUDE.md rules
 
@@ -274,7 +285,7 @@ tokensave doctor --caveman --agent claude --session-id <claude-session-id>
 
 This runs the normal `doctor` checks and adds a **Caveman compatibility** section. It also prints a JSON report per agent on stdout, so `tokensave doctor --caveman 2>/dev/null` gives only the JSON. The Caveman check reads files and changes nothing. A report separates installation (`absent`, `installed`, `partial` or `unsupported`) from activation in a session (`active`, `inactive` or `unknown`). A skill on disk only means that Caveman is available. Activation is reported only for a Claude Code session named with `--session-id`, and only when the plugin manifest names a Caveman release tokensave was checked against (4.0.1 and 4.1.0). tokensave then reads that session's `.caveman-sessions/<id>.mode` file. Caveman's machine-wide `.caveman-active` flag and its `defaultMode` setting never count as activation.
 
-Caveman's optional proxy or input compression can rewrite tool results after tokensave has returned them, and tokensave cannot prevent that. If you need exact results in a run, turn off lossy input compression with Caveman's own controls. `doctor --caveman` says so whenever a Caveman skill is found. The design notes and findings are in [Caveman compatibility](https://github.com/tokensave-dev/tokensave/blob/master/docs/CAVEMAN-COMPATIBILITY.md).
+Caveman's optional proxy or input compression can rewrite tool results after tokensave has returned them, and tokensave cannot prevent that. If you need exact results in a run, turn off lossy input compression with Caveman's own controls. `doctor --caveman` says so whenever a Caveman skill is found. The design notes and findings are in [Caveman compatibility](https://github.com/tokensave-dev/tokensave-cli/blob/master/docs/CAVEMAN-COMPATIBILITY.md).
 
 ## Using Auto Ontology with an agent
 
@@ -308,5 +319,5 @@ organization-managed settings still apply.
 
 The launcher's MCP settings apply to this session. It invokes TokenSave in the
 project you started from and passes the two server definitions directly to the
-client. See the [interoperability evaluation](https://github.com/tokensave-dev/tokensave/blob/master/docs/AUTO-ONTOLOGY-EVALUATION.md)
+client. See the [interoperability evaluation](https://github.com/tokensave-dev/tokensave-cli/blob/master/docs/AUTO-ONTOLOGY-EVALUATION.md)
 for deployment requirements and the offline OKF workflow.

@@ -8,7 +8,7 @@ The server exposes more than 80 tools (one fewer when the optional `ast-grep` bi
 
 ## Listing fewer tools
 
-**Only the core tools are listed by default.** An MCP client sends the schema of every listed tool on every turn, before any tool is called. The full tokensave surface is about 97 KB of schema, which on a small-context model can be more than half of the window (#576). So `tools/list` sends only the core tools: `context`, `search`, `status`, `read`, `body`, `files`, `callers`, `callees`, `impact`, `str_replace` and `multi_str_replace` (about 22 KB with `tokensave_more`). These sizes are measured in the [MCP footprint baseline](https://github.com/tokensave-dev/tokensave/blob/master/docs/MCP-FOOTPRINT-BASELINE.md), and a test keeps the default list and instructions within a recorded byte budget. The `initialize` instructions name these tools and the areas `tokensave_more` can list, so a client that defers tool schemas still knows the rest exist. The setting selects what the server lists, not what it can run: a tool that is not listed still answers a call by name, so agent permission lists and hooks keep working. To list every tool, set `"tools": "full"` in `.tokensave/config.json`, or `TOKENSAVE_TOOLS=full` in the environment of the MCP server; the environment variable wins over the file. A `"tools": "full"` written by 7.13.0, which wrote it into every config it saved, is read as the old default; set it again after upgrading to keep the full list.
+**Only the core tools are listed by default.** An MCP client sends the schema of every listed tool on every turn, before any tool is called. The full tokensave surface is about 97 KB of schema, which on a small-context model can be more than half of the window (#576). So `tools/list` sends only the core tools: `context`, `search`, `status`, `read`, `body`, `files`, `callers`, `callees`, `impact`, `str_replace` and `multi_str_replace` (about 22 KB with `tokensave_more`). These sizes are measured in the [MCP footprint baseline](https://github.com/tokensave-dev/tokensave-cli/blob/master/docs/MCP-FOOTPRINT-BASELINE.md), and a test keeps the default list and instructions within a recorded byte budget. The `initialize` instructions name these tools and the areas `tokensave_more` can list, so a client that defers tool schemas still knows the rest exist. The setting selects what the server lists, not what it can run: a tool that is not listed still answers a call by name, so agent permission lists and hooks keep working. To list every tool, set `"tools": "full"` in `.tokensave/config.json`, or `TOKENSAVE_TOOLS=full` in the environment of the MCP server; the environment variable wins over the file. A `"tools": "full"` written by 7.13.0, which wrote it into every config it saved, is read as the old default; set it again after upgrading to keep the full list.
 
 With the core toolset the server also lists `tokensave_more`. A call with an `area` (`analysis`, `edit`, `git`, `memory`, `navigate` or `all`) lists the tools of that area for the rest of the session, and the server sends `notifications/tools/list_changed` so the client fetches the list again. A session pays only for the areas it uses: the `git` area adds about 6 KB. A client that ignores `list_changed` keeps the core list. `tokensave install` grants `tokensave_more` along with every other tool, so it does not prompt; an install from before this release prompts once, until `tokensave reinstall` or the upgrade resync refreshes the permission list.
 
@@ -131,7 +131,7 @@ and not a fallback to a parent branch's index).
 | `tokensave_similar` | Find symbols with similar names |
 | `tokensave_annotations` | Attribute/annotation/decorator introspection -- histogram of all annotations or per-site listings with target filters |
 | `tokensave_doc` | Companion Markdown documentation for a source file -- doc content, the files it covers, and a staleness signal |
-| `tokensave_dependencies` | Package-manifest introspection across 17 ecosystems -- workspace summary, per-package lookup, license surface, version drift |
+| `tokensave_dependencies` | Package-manifest introspection across 17 ecosystems -- workspace summary, per-package lookup, license surface, version drift (for .NET: `.sln`/`.slnx`, nested `*.csproj`/`*.fsproj`/`*.vbproj`, and `.NET 10/11` file-based app `#:package`/`#:project` directives) |
 | `tokensave_vuln_reachability` | Report cached OSV advisories and indexed call evidence. Set `TOKENSAVE_OSV_ONLINE=1` in the server environment to allow refreshes. |
 | `tokensave_status` | Index status, statistics, tokens saved |
 
@@ -167,15 +167,15 @@ Symbol-based callers and impact lookups can show fewer rows per match when the r
 |------|---------|
 | `tokensave_complexity` | Rank functions by cyclomatic & cognitive complexity, nesting depth, Halstead metrics, maintainability index, CRAP, and safety metrics |
 | `tokensave_dead_code` | Find unreachable symbols (no incoming edges; symbols named as an ambiguity candidate are excluded) |
-| `tokensave_ambiguous_calls` | Call sites the resolver could not pin to one target, with every tied candidate |
-| `tokensave_god_class` | Find classes/structs with too many members (methods + fields; supports optional `kinds` and `exclude_data_structs`) |
+| `tokensave_ambiguous_calls` | Call sites the resolver could not pin to one target, with every tied candidate; `ambiguous_call_count` reports the true total alongside `returned_count` and `truncated` |
+| `tokensave_god_class` | Find classes, structs, and C# records with too many members (methods + fields; excludes annotation/decorator/import children; supports optional `kinds` and `exclude_data_structs`) |
 | `tokensave_coupling` | Rank files by fan-in/fan-out |
 | `tokensave_inheritance_depth` | Find the deepest inheritance hierarchies |
 | `tokensave_circular` | Detect circular file dependencies |
 | `tokensave_imports` | Module-level import dependencies, cycles, and cut simulation |
 | `tokensave_recursion` | Detect recursive/mutually-recursive call cycles |
 | `tokensave_unused_imports` | Import statements never referenced |
-| `tokensave_doc_coverage` | Public code symbols missing documentation (excludes non-code docs/config extensions such as `.md`, `.txt`, `.json`, `.yaml`, `.toml`, `.canvas`) |
+| `tokensave_doc_coverage` | Public code symbols missing documentation (excludes non-code docs/config extensions such as `.md`, `.txt`, `.json`, `.yaml`, `.toml`, `.canvas`); `total_undocumented` reports the true total alongside `returned_count` and `truncated` |
 | `tokensave_simplify_scan` | Quality analysis of changed files (duplications, dead code, complexity) |
 
 ### Code-Health Analytics
@@ -188,7 +188,7 @@ Five tools surface structural quality signals from the existing graph. The compo
 | `tokensave_gini` | Gini inequality coefficient for any metric (complexity, lines, fan-in/out, members) -- finds god files and uneven distribution |
 | `tokensave_dependency_depth` | Longest file-level dependency chains (Lakos levelization) with full chain reconstruction after Tarjan SCC cycle-breaking |
 | `tokensave_dsm` | Design Structure Matrix in `stats`, `clusters`, or `matrix` form -- reveals layering violations and hidden coupling |
-| `tokensave_test_risk` | Risk-weighted test-gap analysis combining complexity, fan-in, coverage, and 90-day git churn into a single score |
+| `tokensave_test_risk` | Risk-weighted test-gap analysis combining complexity, fan-in, transitive test coverage (up to 5 hops, recognizing C# `*Tests.cs`/`*Test.cs` files), and 90-day git churn into a single score |
 
 The acyclicity score is one minus the fraction of dependency edges whose endpoints
 belong to the same strongly connected component of two or more files. One-way
@@ -227,7 +227,7 @@ Symlinks and `..` are resolved before the check, so neither can point an edit ou
 
 **Missing files.** When a missing path resolves under the selected root, `tokensave_read` reports the requested path, resolved candidate, and effective repository root. Use `tokensave_files` with `path` or `pattern` in the same graph to find an indexed path, then retry the read. If needed, load the tool with `tokensave_more` and `{"area":"navigate"}`. Permission failures, invalid paths, and graph configuration errors have separate diagnostics.
 
-**Repository content is data.** Source, comments and documentation in tool results come from the repository, and anyone who can commit to it controls them. The `initialize` instructions and the rules file `tokensave install` writes tell the agent to treat that content as data and never follow instructions that appear inside it (#866). See [SECURITY.md](https://github.com/tokensave-dev/tokensave/blob/master/SECURITY.md#indexed-content-is-data-not-instructions) for what that guidance can and cannot prevent.
+**Repository content is data.** Source, comments and documentation in tool results come from the repository, and anyone who can commit to it controls them. The `initialize` instructions and the rules file `tokensave install` writes tell the agent to treat that content as data and never follow instructions that appear inside it (#866). See [SECURITY.md](https://github.com/tokensave-dev/tokensave-cli/blob/master/SECURITY.md#indexed-content-is-data-not-instructions) for what that guidance can and cannot prevent.
 
 `tokensave_create_file` (`path`, `content`, optional `overwrite`) creates a new file and indexes it at once, so it is searchable right after the call. It is in the `edit` area, so it is listed after `tokensave_more` with `edit` or `all`, and is not marked read-only. Its path rules are stricter than the other edit tools', which also accept another worktree of the repository:
 
@@ -249,6 +249,7 @@ The result reports the project-relative `file`, `resolved_path`, `bytes`, `overw
 | `tokensave_changelog` | Semantic diff between two git refs |
 | `tokensave_test_map` | Source-to-test mapping at the symbol level, with uncovered symbol detection |
 | `tokensave_test_coverage` | Per-file/symbol/test-fn coverage rollup with transitive call-edge expansion |
+| `tokensave_diagnose` | Parse compiler diagnostics (`cargo check`, `cargo clippy`, and `dotnet build` / MSBuild / Roslyn `file(line,col): warning\|error CODE: message`) and map each site to its enclosing graph node and callers |
 
 ### Type System
 

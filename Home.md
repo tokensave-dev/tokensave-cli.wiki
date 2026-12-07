@@ -22,7 +22,7 @@ the details.
 - [Supported Languages](Supported-Languages): languages and feature tiers
 - [Network Calls and Privacy](Network-Calls-and-Privacy): what leaves your machine and how to opt out
 - [Troubleshooting](Troubleshooting): `tokensave doctor` and common problems
-- [Benchmarks](Benchmarks): `tokensave bench`, the criterion suite, the MCP test-matrix probe
+- [Benchmarks](Benchmarks): `tokensave bench`, the `tokensave-benchmarks` suite, the MCP test-matrix probe
 - [Comparisons](Comparisons): tokensave compared with CodeGraph and other tools
 <!-- wiki-sidebar:end -->
 

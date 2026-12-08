@@ -113,7 +113,7 @@ another directory needs `--rebase-root`. Each document is checked against the
 current sources, including a hash comparison when the SCIP index contains
 document text. Stale, unindexed or malformed documents are skipped and
 counted. See the
-[SCIP evaluation](https://github.com/tokensave-dev/tokensave-cli/blob/master/docs/scip/README.md)
+[SCIP evaluation](https://github.com/tokensave-dev/tokensave-cli/blob/main/docs/scip/README.md)
 for the format mapping, limits, and write-enabled fixture experiment.
 
 ## Dependency advisory reachability
@@ -258,5 +258,5 @@ See [Opt-in filesystem watcher](Indexing-and-Freshness#opt-in-filesystem-watcher
 | `integrity_interval_secs` | `.tokensave/config.json` | Seconds between read-only database checks run by an idle MCP server. Default `0` (off; checks are opt-in). `86400` checks daily. Restart the server after changing it. |
 
 `tokensave doctor` shows the effective interval and the last result. See
-[periodic database integrity checks](https://github.com/tokensave-dev/tokensave-cli/blob/master/docs/DATABASE-INTEGRITY.md) for scheduling,
+[periodic database integrity checks](https://github.com/tokensave-dev/tokensave-cli/blob/main/docs/DATABASE-INTEGRITY.md) for scheduling,
 outcomes and resource limits.

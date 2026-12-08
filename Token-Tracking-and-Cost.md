@@ -31,7 +31,7 @@ A successful call can add to the call count while contributing zero savings. A s
 Dollar estimates use the existing pricing module (Sonnet input pricing, refreshed daily via LiteLLM).
 
 <p align="center">
-  <img src="https://raw.githubusercontent.com/tokensave-dev/tokensave-cli/master/src/resources/gain-screenshot.png" alt="tokensave gain history output" width="700">
+  <img src="https://raw.githubusercontent.com/tokensave-dev/tokensave-cli/main/src/resources/gain-screenshot.png" alt="tokensave gain history output" width="700">
 </p>
 
 ## Cost observability
@@ -71,7 +71,7 @@ worktree via a read-only lookup of `conversation_summaries.db`, and deduplicates
 turns incrementally by `(conversation_id, step_index)`. Because Antigravity
 transcripts do not carry billed USD, models absent from the pricing table report
 measured tokens with partial coverage and mark USD pricing unavailable rather
-than displaying `$0.00`. See [Antigravity benchmark findings](https://github.com/tokensave-dev/tokensave-cli/blob/master/docs/ANTIGRAVITY-BENCHMARK.md)
+than displaying `$0.00`. See [Antigravity benchmark findings](https://github.com/tokensave-dev/tokensave-cli/blob/main/docs/ANTIGRAVITY-BENCHMARK.md)
 for measured adoption and token-usage comparisons.
 
 Legacy Codex snapshots may contain overcounts. A per-row usage revision allows
@@ -127,7 +127,7 @@ tokensave monitor
 A global TUI that shows MCP tool calls from all projects in real time, via a shared memory-mapped ring buffer at `~/.tokensave/monitor.mmap`. Each entry shows the project name, tool name, and token delta. A cost panel at the top shows today's USD spend, savings, efficiency, and top model (refreshed every 30 seconds). When the panel is active, it also shows available local source coverage; Copilot AIU gets its own line when Droid usage is also shown, so the amount remains visible and is never combined with USD totals. Augment subagent spend is shown separately as partial USD because main-agent usage is not sourced.
 
 <p align="center">
-  <img src="https://raw.githubusercontent.com/tokensave-dev/tokensave-cli/master/src/resources/monitor-screenshot.png" alt="tokensave monitor TUI" width="800">
+  <img src="https://raw.githubusercontent.com/tokensave-dev/tokensave-cli/main/src/resources/monitor-screenshot.png" alt="tokensave monitor TUI" width="800">
 </p>
 
 ## Memory diagnostics
@@ -153,7 +153,7 @@ tokensave status                   # shows project + global lifetime totals + co
 `tokensave status` renders the project index stats, language breakdown, cost row (today / 7d / efficiency), and project + worldwide lifetime totals:
 
 <p align="center">
-  <img src="https://raw.githubusercontent.com/tokensave-dev/tokensave-cli/master/src/resources/status-screenshot.png" alt="tokensave status output" width="640">
+  <img src="https://raw.githubusercontent.com/tokensave-dev/tokensave-cli/main/src/resources/status-screenshot.png" alt="tokensave status output" width="640">
 </p>
 
 ## Worldwide counter

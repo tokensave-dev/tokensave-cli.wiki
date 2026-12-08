@@ -140,7 +140,7 @@ When improving support for a language, most symbol, member, docstring, visibilit
 
 ## Adding or upgrading a language extractor
 
-Whether you are adding a new language or deepening an existing one, keep changes scoped to small, well-tested pull requests and follow [CONTRIBUTING.md](https://github.com/tokensave-dev/tokensave-cli/blob/master/CONTRIBUTING.md).
+Whether you are adding a new language or deepening an existing one, keep changes scoped to small, well-tested pull requests and follow [CONTRIBUTING.md](https://github.com/tokensave-dev/tokensave-cli/blob/main/CONTRIBUTING.md).
 
 ### 1. Grammar loading
 
@@ -155,7 +155,7 @@ Some extractors reuse existing grammars. `SvelteExtractor` and `AstroExtractor` 
 ### 2. Feature flags
 
 - Lite languages are always compiled and have no `lang-*` flag.
-- Medium and Full languages define `lang-<name>` under `[features]` in the `tokensave-core` `Cargo.toml`, and this crate's [Cargo.toml](https://github.com/tokensave-dev/tokensave-cli/blob/master/Cargo.toml) forwards it (`lang-<name> = ["tokensave-core/lang-<name>"]`) and lists it in the `medium` or `full` feature group. Add the feature to both, or the CLI's tiers will not enable it.
+- Medium and Full languages define `lang-<name>` under `[features]` in the `tokensave-core` `Cargo.toml`, and this crate's [Cargo.toml](https://github.com/tokensave-dev/tokensave-cli/blob/main/Cargo.toml) forwards it (`lang-<name> = ["tokensave-core/lang-<name>"]`) and lists it in the `medium` or `full` feature group. Add the feature to both, or the CLI's tiers will not enable it.
 - Upgrading an existing language does not require moving it from `full` to `medium` or `lite`.
 
 ### 3. Extractor implementation and registration
@@ -175,7 +175,7 @@ Some extractors reuse existing grammars. `SvelteExtractor` and `AstroExtractor` 
 ### 5. Testing and verification
 
 - Add representative fixtures and engine regressions in TokenSave Core. Gate tests for Medium and Full languages with `#[cfg(feature = "lang-<name>")]`.
-- Add a CLI integration test when the change affects a command or MCP tool. Register new CLI test modules in [tests/integration.rs](https://github.com/tokensave-dev/tokensave-cli/blob/master/tests/integration.rs).
+- Add a CLI integration test when the change affects a command or MCP tool. Register new CLI test modules in [tests/integration.rs](https://github.com/tokensave-dev/tokensave-cli/blob/main/tests/integration.rs).
 - Run feature-isolated and default checks in the core checkout:
 
 ```bash
